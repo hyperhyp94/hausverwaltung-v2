@@ -1,0 +1,26 @@
+[
+  {
+    "id": "contract-001",
+    "unit_id": "unit-eg",
+    "tenant_id": "tenant-001",
+    "beginn": "2026-01-20",
+    "ende": null,
+    "kaltmiete_eur": 635,
+    "nebenkosten_vorauszahlung_eur": 225,
+    "kaution_eur": 1905,
+    "paperless_doc_id": 256,
+    "notizen": "Unbefristet"
+  },
+  {
+    "id": "contract-002",
+    "unit_id": "unit-1og",
+    "tenant_id": "tenant-002",
+    "beginn": "2024-07-01",
+    "ende": null,
+    "kaltmiete_eur": 850,
+    "nebenkosten_vorauszahlung_eur": 250,
+    "kaution_eur": 2550,
+    "paperless_doc_id": 257,
+    "notizen": "Unbefristet"
+  }
+]

@@ -1,0 +1,47 @@
+[
+  {
+    "id": "doc-001",
+    "paperless_id": 256,
+    "typ": "mietvertrag",
+    "bezug_typ": "contract",
+    "bezug_id": "contract-001",
+    "titel": "Mietvertrag Mario EG",
+    "hinzugefuegt_am": "2024-01-15T10:00:00Z"
+  },
+  {
+    "id": "doc-002",
+    "paperless_id": 257,
+    "typ": "mietvertrag",
+    "bezug_typ": "contract",
+    "bezug_id": "contract-002",
+    "titel": "Mietvertrag Sabrina Kleemann 1.OG",
+    "hinzugefuegt_am": "2024-07-01T10:00:00Z"
+  },
+  {
+    "id": "doc-003",
+    "paperless_id": 259,
+    "typ": "nebenkosten",
+    "bezug_typ": "property",
+    "bezug_id": "prop-001",
+    "titel": "Nebenkostenabrechnung 2024",
+    "hinzugefuegt_am": "2025-02-01T10:00:00Z"
+  },
+  {
+    "id": "doc-004",
+    "paperless_id": 123,
+    "typ": "mietvertrag",
+    "bezug_typ": "contract",
+    "bezug_id": "contract-001",
+    "titel": "mietvertrag (Paperless #123)",
+    "hinzugefuegt_am": "2026-06-17T07:50:48.210058Z"
+  },
+  {
+    "id": "doc-005",
+    "paperless_id": 456,
+    "typ": "rechnung",
+    "bezug_typ": "expense",
+    "bezug_id": "exp-001",
+    "titel": "rechnung (Paperless #456)",
+    "hinzugefuegt_am": "2026-06-17T07:51:04.234157Z"
+  }
+]

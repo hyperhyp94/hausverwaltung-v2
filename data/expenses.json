@@ -1,0 +1,101 @@
+[
+  {
+    "id": "exp-001",
+    "property_id": "prop-001",
+    "kategorie": "heizoel",
+    "bezeichnung": "Heizöl 2024",
+    "betrag_eur": 4837.0,
+    "datum": "2024-03-15",
+    "abrechnungsjahr": 2024,
+    "umlageschluessel": "nach_flaeche",
+    "paperless_doc_id": null
+  },
+  {
+    "id": "exp-002",
+    "property_id": "prop-001",
+    "kategorie": "versicherung",
+    "bezeichnung": "Gebäudeversicherung 2024",
+    "betrag_eur": 2156.0,
+    "datum": "2024-01-02",
+    "abrechnungsjahr": 2024,
+    "umlageschluessel": "nach_flaeche",
+    "paperless_doc_id": null
+  },
+  {
+    "id": "exp-003",
+    "property_id": "prop-001",
+    "kategorie": "wasser",
+    "bezeichnung": "Wasser 2024",
+    "betrag_eur": 1063.0,
+    "datum": "2024-02-10",
+    "abrechnungsjahr": 2024,
+    "umlageschluessel": "nach_personen",
+    "paperless_doc_id": null
+  },
+  {
+    "id": "exp-004",
+    "property_id": "prop-001",
+    "kategorie": "muell",
+    "bezeichnung": "Müllabfuhr 2024",
+    "betrag_eur": 663.0,
+    "datum": "2024-01-15",
+    "abrechnungsjahr": 2024,
+    "umlageschluessel": "nach_personen",
+    "paperless_doc_id": null
+  },
+  {
+    "id": "exp-005",
+    "property_id": "prop-001",
+    "kategorie": "grundsteuer",
+    "bezeichnung": "Grundsteuer 2024",
+    "betrag_eur": 609.0,
+    "datum": "2024-04-01",
+    "abrechnungsjahr": 2024,
+    "umlageschluessel": "nach_flaeche",
+    "paperless_doc_id": null
+  },
+  {
+    "id": "exp-006",
+    "property_id": "prop-001",
+    "kategorie": "strom_allgemein",
+    "bezeichnung": "Allgemeinstrom 2024",
+    "betrag_eur": 276.0,
+    "datum": "2024-05-20",
+    "abrechnungsjahr": 2024,
+    "umlageschluessel": "nach_einheit",
+    "paperless_doc_id": null
+  },
+  {
+    "id": "exp-007",
+    "property_id": "prop-001",
+    "kategorie": "versicherung",
+    "bezeichnung": "Haftpflichtversicherung 2024",
+    "betrag_eur": 170.0,
+    "datum": "2024-01-10",
+    "abrechnungsjahr": 2024,
+    "umlageschluessel": "nach_einheit",
+    "paperless_doc_id": null
+  },
+  {
+    "id": "exp-008",
+    "property_id": "prop-001",
+    "kategorie": "reinigung",
+    "bezeichnung": "Reinigung Treppenhaus 2024",
+    "betrag_eur": 200.0,
+    "datum": "2024-06-15",
+    "abrechnungsjahr": 2024,
+    "umlageschluessel": "nach_einheit",
+    "paperless_doc_id": null
+  },
+  {
+    "id": "exp-009",
+    "property_id": "prop-001",
+    "kategorie": "wartung",
+    "bezeichnung": "Test MCP Ausgabe",
+    "betrag_eur": 100.5,
+    "datum": "2024-06-17",
+    "abrechnungsjahr": 2024,
+    "umlageschluessel": "nach_flaeche",
+    "paperless_doc_id": null
+  }
+]

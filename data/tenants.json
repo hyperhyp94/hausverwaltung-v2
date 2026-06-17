@@ -1,0 +1,35 @@
+[
+  {
+    "id": "tenant-001",
+    "name": "Mario",
+    "nachname": "",
+    "email": null,
+    "telefon": null,
+    "personen_im_haushalt": 1,
+    "einzug": "2026-01-20",
+    "auszug": null,
+    "aktiv": true
+  },
+  {
+    "id": "tenant-002",
+    "name": "Sabrina",
+    "nachname": "Kleemann",
+    "email": null,
+    "telefon": null,
+    "personen_im_haushalt": 2,
+    "einzug": "2024-07-01",
+    "auszug": null,
+    "aktiv": true
+  },
+  {
+    "id": "tenant-003",
+    "name": "Max",
+    "nachname": "Mustermann",
+    "email": "max@example.com",
+    "telefon": "0123456789",
+    "personen_im_haushalt": 2,
+    "einzug": "2026-07-01",
+    "auszug": null,
+    "aktiv": true
+  }
+]

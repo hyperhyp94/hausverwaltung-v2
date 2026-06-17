@@ -1,0 +1,38 @@
+[
+  {
+    "id": "unit-eg",
+    "property_id": "prop-001",
+    "bezeichnung": "Wohnung 2 (EG)",
+    "lage": "Erdgeschoss",
+    "flaeche_m2": 120,
+    "zimmer": 4,
+    "current_tenant_id": "tenant-001",
+    "kaltmiete_eur": 635,
+    "nebenkosten_vorauszahlung_eur": 225,
+    "warmmiete_eur": 860
+  },
+  {
+    "id": "unit-1og",
+    "property_id": "prop-001",
+    "bezeichnung": "Wohnung 1 (1. OG)",
+    "lage": "1. Obergeschoss",
+    "flaeche_m2": 120,
+    "zimmer": 4,
+    "current_tenant_id": "tenant-002",
+    "kaltmiete_eur": 850,
+    "nebenkosten_vorauszahlung_eur": 250,
+    "warmmiete_eur": 1100
+  },
+  {
+    "id": "unit-001",
+    "property_id": "prop-002",
+    "bezeichnung": "Testwohnung",
+    "lage": "2. OG",
+    "flaeche_m2": 80,
+    "zimmer": 3,
+    "current_tenant_id": null,
+    "kaltmiete_eur": 700,
+    "nebenkosten_vorauszahlung_eur": 150,
+    "warmmiete_eur": 850
+  }
+]

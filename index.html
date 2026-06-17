@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hausverwaltung v2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Header mit Navigation -->
+    <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-5xl mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <h1 class="text-2xl font-bold text-gray-800">
+                    🏠 Hausverwaltung
+                </h1>
+                <!-- Mobile Hamburger -->
+                <button id="menuToggle" class="md:hidden text-gray-600 p-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+            <!-- Navigation -->
+            <nav id="mainNav" class="mt-4 hidden md:block">
+                <ul class="flex flex-wrap gap-2">
+                    <li><a href="#/dashboard" class="nav-link">Dashboard</a></li>
+                    <li><a href="#/properties" class="nav-link">Objekte</a></li>
+                    <li><a href="#/units" class="nav-link">Einheiten</a></li>
+                    <li><a href="#/tenants" class="nav-link">Mieter</a></li>
+                    <li><a href="#/finances" class="nav-link">Finanzen</a></li>
+                    <li><a href="#/expenses" class="nav-link">Ausgaben</a></li>
+                    <li><a href="#/billing" class="nav-link">Abrechnung</a></li>
+                    <li><a href="#/documents" class="nav-link">Dokumente</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Content-Bereich -->
+    <main class="max-w-5xl mx-auto px-4 py-8">
+        <div id="content"></div>
+    </main>
+
+    <style>
+        .nav-link {
+            @apply px-4 py-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors inline-block text-sm font-medium;
+        }
+        .nav-link.active {
+            @apply bg-blue-600 text-white;
+        }
+        table {
+            @apply w-full border-collapse;
+        }
+        th {
+            @apply text-left text-sm font-semibold text-gray-700 py-3 px-4 border-b-2 border-gray-200;
+        }
+        td {
+            @apply py-3 px-4 border-b border-gray-100;
+        }
+        tr {
+            @apply hover:bg-gray-50 transition-colors;
+        }
+    </style>
+
+    <script>
+        // API Helper
+        async function fetchAPI(endpoint) {
+            try {
+                const response = await fetch(endpoint);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                return await response.json();
+            } catch (error) {
+                console.error(`API Error (${endpoint}):`, error);
+                return null;
+            }
+        }
+
+        // Formatierungs-Helper
+        function formatCurrency(value) {
+            return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(value || 0);
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            return new Date(dateString).toLocaleDateString('de-DE');
+        }
+
+        // Router
+        const routes = {
+            '/dashboard': renderDashboard,
+            '/properties': renderProperties,
+            '/units': renderUnits,
+            '/tenants': renderTenants,
+            '/finances': renderFinances,
+            '/expenses': renderExpenses,
+            '/billing': renderBilling,
+            '/documents': renderDocuments
+        };
+
+        function router() {
+            const hash = location.hash.slice(1) || '/dashboard';
+            const route = routes[hash] || renderNotFound;
+
+            // Aktiven Link markieren
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + hash) {
+                    link.classList.add('active');
+                }
+            });
+
+            route();
+        }
+
+        // ============================================
+        // VIEW: Dashboard
+        // ============================================
+        async function renderDashboard() {
+            const content = document.getElementById('content');
+            content.innerHTML = '<div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6"><p class="text-gray-500">Lade Dashboard...</p></div>';
+
+            const [properties, units, tenants, expenses] = await Promise.all([
+                fetchAPI('/api/properties'),
+                fetchAPI('/api/units'),
+                fetchAPI('/api/tenants'),
+                fetchAPI('/api/expenses')
+            ]);
+
+            const countProperties = properties?.length || 0;
+            const countUnits = units?.length || 0;
+            const countTenants = tenants?.length || 0;
+            const monthlyIncome = units?.reduce((sum, u) => sum + (parseFloat(u.warmmiete) || 0), 0) || 0;
+
+            // Jahresausgaben berechnen
+            const currentYear = new Date().getFullYear();
+            const yearExpenses = expenses?.filter(e => new Date(e.datum).getFullYear() === currentYear)
+                .reduce((sum, e) => sum + (parseFloat(e.betrag) || 0), 0) || 0;
+            const yearIncome = monthlyIncome * 12;
+            const yearProfit = yearIncome - yearExpenses;
+
+            content.innerHTML = `
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-6">Dashboard</h2>
+
+                    <!-- Statistik-Kacheln -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div class="bg-blue-50 p-5 rounded-xl border border-blue-100">
+                            <h3 class="text-sm font-semibold text-blue-900 mb-1">Objekte</h3>
+                            <p class="text-3xl font-bold text-blue-600">${countProperties}</p>
+                        </div>
+                        <div class="bg-green-50 p-5 rounded-xl border border-green-100">
+                            <h3 class="text-sm font-semibold text-green-900 mb-1">Einheiten</h3>
+                            <p class="text-3xl font-bold text-green-600">${countUnits}</p>
+                        </div>
+                        <div class="bg-purple-50 p-5 rounded-xl border border-purple-100">
+                            <h3 class="text-sm font-semibold text-purple-900 mb-1">Mieter</h3>
+                            <p class="text-3xl font-bold text-purple-600">${countTenants}</p>
+                        </div>
+                    </div>
+
+                    <!-- Finanz-Übersicht -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-white p-5 rounded-xl border border-gray-200">
+                            <h3 class="text-sm font-semibold text-gray-700 mb-1">Monatseinnahmen</h3>
+                            <p class="text-2xl font-bold text-gray-800">${formatCurrency(monthlyIncome)}</p>
+                            <p class="text-xs text-gray-500 mt-1">Summe aller Warmmieten</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl border border-gray-200">
+                            <h3 class="text-sm font-semibold text-gray-700 mb-1">Jahresüberschuss ${currentYear}</h3>
+                            <p class="text-2xl font-bold ${yearProfit >= 0 ? 'text-green-600' : 'text-red-600'}">
+                                ${formatCurrency(yearProfit)}
+                            </p>
+                            <p class="text-xs text-gray-500 mt-1">Einnahmen ${formatCurrency(yearIncome)} − Ausgaben ${formatCurrency(yearExpenses)}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============================================
+        // VIEW: Objekte
+        // ============================================
+        async function renderProperties() {
+            const content = document.getElementById('content');
+            content.innerHTML = '<div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6"><p class="text-gray-500">Lade Objekte...</p></div>';
+
+            const properties = await fetchAPI('/api/properties');
+
+            if (!properties || properties.length === 0) {
+                content.innerHTML = `
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                        <h2 class="text-3xl font-bold text-gray-800 mb-4">Objekte</h2>
+                        <p class="text-gray-500">Keine Objekte vorhanden.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const tableRows = properties.map(p => `
+                <tr>
+                    <td class="font-medium text-gray-800">${p.adresse || '-'}</td>
+                    <td>${p.baujahr || '-'}</td>
+                    <td>${p.gesamtflaeche || '-'} m²</td>
+                    <td>${p.heizungstyp || '-'}</td>
+                </tr>
+            `).join('');
+
+            content.innerHTML = `
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-6">Objekte</h2>
+                    <div class="overflow-x-auto">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Adresse</th>
+                                    <th>Baujahr</th>
+                                    <th>Fläche</th>
+                                    <th>Heizung</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${tableRows}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============================================
+        // VIEW: Einheiten
+        // ============================================
+        async function renderUnits() {
+            const content = document.getElementById('content');
+            content.innerHTML = '<div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6"><p class="text-gray-500">Lade Einheiten...</p></div>';
+
+            const units = await fetchAPI('/api/units');
+
+            if (!units || units.length === 0) {
+                content.innerHTML = `
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                        <h2 class="text-3xl font-bold text-gray-800 mb-4">Einheiten</h2>
+                        <p class="text-gray-500">Keine Einheiten vorhanden.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const tableRows = units.map(u => `
+                <tr>
+                    <td class="font-medium text-gray-800">${u.bezeichnung || '-'}</td>
+                    <td>${u.wohnflaeche || '-'} m²</td>
+                    <td>${formatCurrency(u.kaltmiete)}</td>
+                    <td>${formatCurrency(u.warmmiete)}</td>
+                    <td>${u.mieter_name || '<span class="text-gray-400">Leer</span>'}</td>
+                </tr>
+            `).join('');
+
+            content.innerHTML = `
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-6">Einheiten</h2>
+                    <div class="overflow-x-auto">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Bezeichnung</th>
+                                    <th>Fläche</th>
+                                    <th>Kaltmiete</th>
+                                    <th>Warmmiete</th>
+                                    <th>Mieter</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${tableRows}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============================================
+        // VIEW: Mieter
+        // ============================================
+        async function renderTenants() {
+            const content = document.getElementById('content');
+            content.innerHTML = '<div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6"><p class="text-gray-500">Lade Mieter...</p></div>';
+
+            const tenants = await fetchAPI('/api/tenants');
+
+            if (!tenants || tenants.length === 0) {
+                content.innerHTML = `
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                        <h2 class="text-3xl font-bold text-gray-800 mb-4">Mieter</h2>
+                        <p class="text-gray-500">Keine Mieter vorhanden.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const tableRows = tenants.map(t => `
+                <tr>
+                    <td class="font-medium text-gray-800">${t.name || '-'}</td>
+                    <td>${t.anzahl_personen || '-'}</td>
+                    <td>${formatDate(t.einzugsdatum)}</td>
+                    <td>${t.einheit_bezeichnung || '-'}</td>
+                </tr>
+            `).join('');
+
+            content.innerHTML = `
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-6">Mieter</h2>
+                    <div class="overflow-x-auto">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Personen</th>
+                                    <th>Einzug</th>
+                                    <th>Einheit</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${tableRows}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============================================
+        // VIEW: Finanzen
+        // ============================================
+        async function renderFinances() {
+            const content = document.getElementById('content');
+            content.innerHTML = '<div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6"><p class="text-gray-500">Lade Finanzen...</p></div>';
+
+            const [units, expenses, summary] = await Promise.all([
+                fetchAPI('/api/units'),
+                fetchAPI('/api/expenses'),
+                fetchAPI('/api/expenses/summary')
+            ]);
+
+            const totalIncome = units?.reduce((sum, u) => sum + (parseFloat(u.warmmiete) || 0), 0) * 12 || 0;
+            const totalExpenses = summary?.total || 0;
+
+            // Ausgaben nach Kategorie gruppieren
+            const byCategory = {};
+            expenses?.forEach(e => {
+                const cat = e.kategorie || 'Sonstiges';
+                if (!byCategory[cat]) byCategory[cat] = 0;
+                byCategory[cat] += parseFloat(e.betrag) || 0;
+            });
+
+            const categoryRows = Object.entries(byCategory)
+                .sort((a, b) => b[1] - a[1])
+                .map(([cat, amount]) => `
+                    <tr>
+                        <td class="font-medium text-gray-800">${cat}</td>
+                        <td class="text-right">${formatCurrency(amount)}</td>
+                    </tr>
+                `).join('');
+
+            content.innerHTML = `
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-6">Finanzen</h2>
+
+                    <!-- Einnahmen vs Ausgaben -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <div class="bg-green-50 p-5 rounded-xl border border-green-100">
+                            <h3 class="text-sm font-semibold text-green-900 mb-1">Jahreseinnahmen</h3>
+                            <p class="text-3xl font-bold text-green-600">${formatCurrency(totalIncome)}</p>
+                        </div>
+                        <div class="bg-red-50 p-5 rounded-xl border border-red-100">
+                            <h3 class="text-sm font-semibold text-red-900 mb-1">Jahresausgaben</h3>
+                            <p class="text-3xl font-bold text-red-600">${formatCurrency(totalExpenses)}</p>
+                        </div>
+                    </div>
+
+                    <!-- Ausgaben nach Kategorie -->
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Ausgaben nach Kategorie</h3>
+                    <div class="overflow-x-auto">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Kategorie</th>
+                                    <th class="text-right">Betrag</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${categoryRows || '<tr><td colspan="2" class="text-center text-gray-500">Keine Ausgaben vorhanden</td></tr>'}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============================================
+        // VIEW: Ausgaben
+        // ============================================
+        async function renderExpenses() {
+            const content = document.getElementById('content');
+            content.innerHTML = '<div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6"><p class="text-gray-500">Lade Ausgaben...</p></div>';
+
+            const expenses = await fetchAPI('/api/expenses');
+
+            // Verfügbare Jahre extrahieren
+            const years = [...new Set(expenses?.map(e => new Date(e.datum).getFullYear()) || [])].sort((a, b) => b - a);
+            const currentYear = new Date().getFullYear();
+
+            window.filterExpensesByYear = function(year) {
+                const filtered = year === 'all' ? expenses : expenses.filter(e => new Date(e.datum).getFullYear() === parseInt(year));
+                displayExpenses(filtered);
+            };
+
+            window.showAddExpenseForm = function() {
+                const formHtml = `
+                    <div id="expenseForm" class="bg-gray-50 p-4 rounded-lg border border-gray-200 mb-4">
+                        <h4 class="font-bold text-gray-800 mb-3">Neue Ausgabe erfassen</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <input type="date" id="newDatum" class="px-3 py-2 border border-gray-300 rounded-lg" required>
+                            <input type="text" id="newKategorie" placeholder="Kategorie" class="px-3 py-2 border border-gray-300 rounded-lg" required>
+                            <input type="number" id="newBetrag" placeholder="Betrag (€)" step="0.01" class="px-3 py-2 border border-gray-300 rounded-lg" required>
+                            <input type="text" id="newBeschreibung" placeholder="Beschreibung" class="px-3 py-2 border border-gray-300 rounded-lg">
+                        </div>
+                        <div class="flex gap-2 mt-3">
+                            <button onclick="submitNewExpense()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Speichern</button>
+                            <button onclick="cancelAddExpense()" class="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400">Abbrechen</button>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('formContainer').innerHTML = formHtml;
+            };
+
+            window.cancelAddExpense = function() {
+                document.getElementById('formContainer').innerHTML = '';
+            };
+
+            window.submitNewExpense = async function() {
+                const data = {
+                    datum: document.getElementById('newDatum').value,
+                    kategorie: document.getElementById('newKategorie').value,
+                    betrag: parseFloat(document.getElementById('newBetrag').value),
+                    beschreibung: document.getElementById('newBeschreibung').value || null
+                };
+
+                try {
+                    const response = await fetch('/api/expenses', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+
+                    if (response.ok) {
+                        renderExpenses(); // Neu laden
+                    } else {
+                        alert('Fehler beim Speichern');
+                    }
+                } catch (error) {
+                    alert('Netzwerkfehler: ' + error.message);
+                }
+            };
+
+            function displayExpenses(filtered) {
+                const tableRows = filtered?.map(e => `
+                    <tr>
+                        <td>${formatDate(e.datum)}</td>
+                        <td class="font-medium text-gray-800">${e.kategorie || '-'}</td>
+                        <td class="text-right font-semibold">${formatCurrency(e.betrag)}</td>
+                        <td>${e.beschreibung || '-'}</td>
+                    </tr>
+                `).join('') || '<tr><td colspan="4" class="text-center text-gray-500">Keine Ausgaben</td></tr>';
+
+                document.getElementById('expensesTable').innerHTML = tableRows;
+            }
+
+            const yearOptions = `
+                <option value="all">Alle Jahre</option>
+                ${years.map(y => `<option value="${y}" ${y === currentYear ? 'selected' : ''}>${y}</option>`).join('')}
+            `;
+
+            content.innerHTML = `
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-3xl font-bold text-gray-800">Ausgaben</h2>
+                        <button onclick="showAddExpenseForm()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium">
+                            + Neue Ausgabe
+                        </button>
+                    </div>
+
+                    <div id="formContainer"></div>
+
+                    <!-- Jahr-Filter -->
+                    <div class="mb-4">
+                        <label class="text-sm font-semibold text-gray-700 mr-2">Jahr:</label>
+                        <select onchange="filterExpensesByYear(this.value)" class="px-3 py-2 border border-gray-300 rounded-lg">
+                            ${yearOptions}
+                        </select>
+                    </div>
+
+                    <!-- Ausgaben-Tabelle -->
+                    <div class="overflow-x-auto">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Datum</th>
+                                    <th>Kategorie</th>
+                                    <th class="text-right">Betrag</th>
+                                    <th>Beschreibung</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expensesTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+
+            displayExpenses(expenses?.filter(e => new Date(e.datum).getFullYear() === currentYear) || []);
+        }
+
+        // ============================================
+        // VIEW: Abrechnung
+        // ============================================
+        async function renderBilling() {
+            const content = document.getElementById('content');
+            content.innerHTML = '<div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6"><p class="text-gray-500">Lade Abrechnung...</p></div>';
+
+            const units = await fetchAPI('/api/units');
+            const years = [new Date().getFullYear(), new Date().getFullYear() - 1, new Date().getFullYear() - 2];
+
+            window.loadBillingPreview = async function() {
+                const unitId = document.getElementById('billingUnit').value;
+                const year = document.getElementById('billingYear').value;
+
+                if (!unitId || !year) {
+                    alert('Bitte Einheit und Jahr auswählen');
+                    return;
+                }
+
+                document.getElementById('billingResult').innerHTML = '<p class="text-gray-500">Lade Vorschau...</p>';
+
+                const preview = await fetchAPI(`/api/billing/preview?einheit_id=${unitId}&jahr=${year}`);
+
+                if (!preview) {
+                    document.getElementById('billingResult').innerHTML = '<p class="text-red-600">Fehler beim Laden der Vorschau</p>';
+                    return;
+                }
+
+                const detailRows = preview.kosten_detail?.map(p => `
+                    <tr>
+                        <td class="font-medium text-gray-800">${p.kategorie || '-'}</td>
+                        <td>${p.bezeichnung || '-'}</td>
+                        <td class="text-right">${formatCurrency(p.kosten_einheit)}</td>
+                    </tr>
+                `).join('') || '';
+
+                document.getElementById('billingResult').innerHTML = `
+                    <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                        <h4 class="font-bold text-gray-800 mb-3">Kostenaufstellung</h4>
+                        <table class="w-full">
+                            <thead>
+                                <tr>
+                                    <th class="text-left">Kategorie</th>
+                                    <th class="text-left">Bezeichnung</th>
+                                    <th class="text-right">Anteil Mieter</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${detailRows}
+                            </tbody>
+                            <tfoot>
+                                <tr class="border-t-2 border-gray-300">
+                                    <td colspan="2" class="font-bold text-gray-800 pt-2">Gesamt</td>
+                                    <td class="font-bold text-gray-800 text-right pt-2">${formatCurrency(preview.gesamt_umlage)}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <div class="mt-4 p-3 bg-blue-50 border-blue-200 border rounded">
+                            <p class="text-sm text-gray-700">Vorauszahlungen ${year}: ${formatCurrency(preview.vorauszahlung_jahr)}</p>
+                        </div>
+                        <div class="mt-2 p-3 ${preview.nachzahlung >= 0 ? 'bg-red-50 border-red-200' : 'bg-green-50 border-green-200'} border rounded">
+                            <p class="font-semibold ${preview.nachzahlung >= 0 ? 'text-red-800' : 'text-green-800'}">
+                                ${preview.nachzahlung >= 0 ? 'Nachzahlung' : 'Guthaben'}: ${formatCurrency(Math.abs(preview.nachzahlung))}
+                            </p>
+                        </div>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="generateBillingPDF('${unitId}', '${year}')" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium">
+                                PDF erstellen
+                            </button>
+                        </div>
+                        <div id="pdfDownloadLink" class="mt-3"></div>
+                    </div>
+                `;
+            };
+
+            window.generateBillingPDF = async function(unitId, year) {
+                const response = await fetch('/api/billing/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ einheit_id: unitId, jahr: parseInt(year) })
+                });
+
+                if (!response.ok) {
+                    alert('Fehler beim Erstellen der Abrechnung');
+                    return;
+                }
+
+                const result = await response.json();
+
+                document.getElementById('pdfDownloadLink').innerHTML = `
+                    <div class="bg-green-50 p-3 rounded border border-green-200">
+                        <p class="text-green-800 font-semibold mb-2">${result.message}</p>
+                        <a href="${result.url}" class="inline-block px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
+                            📄 Abrechnung herunterladen
+                        </a>
+                    </div>
+                `;
+            };
+
+            const unitOptions = units?.map(u => `<option value="${u.id}">${u.bezeichnung}</option>`).join('') || '';
+            const yearOptions = years.map(y => `<option value="${y}">${y}</option>`).join('');
+
+            content.innerHTML = `
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-6">Nebenkostenabrechnung</h2>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Einheit</label>
+                            <select id="billingUnit" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                                <option value="">-- Einheit wählen --</option>
+                                ${unitOptions}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Jahr</label>
+                            <select id="billingYear" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                                ${yearOptions}
+                            </select>
+                        </div>
+                        <div class="flex items-end">
+                            <button onclick="loadBillingPreview()" class="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">
+                                Vorschau laden
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="billingResult"></div>
+                </div>
+            `;
+        }
+
+        // ============================================
+        // VIEW: Dokumente
+        // ============================================
+        async function renderDocuments() {
+            const content = document.getElementById('content');
+            content.innerHTML = '<div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6"><p class="text-gray-500">Lade Dokumente...</p></div>';
+
+            const documents = await fetchAPI('/api/documents');
+
+            if (!documents || documents.length === 0) {
+                content.innerHTML = `
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                        <h2 class="text-3xl font-bold text-gray-800 mb-4">Dokumente</h2>
+                        <p class="text-gray-500">Keine verknüpften Dokumente vorhanden.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const tableRows = documents.map(d => `
+                <tr>
+                    <td>
+                        <a href="http://192.168.1.134:8081/documents/${d.paperless_id}" target="_blank" class="text-blue-600 hover:underline font-medium">
+                            ${d.titel || 'Dokument #' + d.paperless_id}
+                        </a>
+                    </td>
+                    <td>${d.kategorie || '-'}</td>
+                    <td>${formatDate(d.datum)}</td>
+                    <td>${d.einheit_bezeichnung || '-'}</td>
+                </tr>
+            `).join('');
+
+            content.innerHTML = `
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-6">Dokumente</h2>
+                    <div class="overflow-x-auto">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Titel</th>
+                                    <th>Kategorie</th>
+                                    <th>Datum</th>
+                                    <th>Einheit</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${tableRows}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============================================
+        // 404 Handler
+        // ============================================
+        function renderNotFound() {
+            document.getElementById('content').innerHTML = `
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h2 class="text-3xl font-bold text-red-600 mb-4">404</h2>
+                    <p class="text-gray-600">Seite nicht gefunden.</p>
+                </div>
+            `;
+        }
+
+        // ============================================
+        // Event Listeners & Init
+        // ============================================
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            const nav = document.getElementById('mainNav');
+            nav.classList.toggle('hidden');
+        });
+
+        window.addEventListener('hashchange', router);
+        window.addEventListener('load', () => {
+            document.getElementById('mainNav').classList.remove('hidden');
+            router();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+[
+  {
+    "id": "reading-001",
+    "unit_id": "unit-eg",
+    "typ": "wasser",
+    "zaehlerstand": 123.45,
+    "datum": "2024-06-17",
+    "notiz": "Testablesung"
+  },
+  {
+    "id": "reading-002",
+    "unit_id": "unit-001",
+    "typ": "strom",
+    "zaehlerstand": 12345.5,
+    "datum": "2024-06-17",
+    "notiz": ""
+  }
+]
