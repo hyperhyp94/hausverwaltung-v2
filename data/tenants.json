@@ -20,16 +20,5 @@
     "einzug": "2024-07-01",
     "auszug": null,
     "aktiv": true
-  },
-  {
-    "id": "tenant-003",
-    "name": "Max",
-    "nachname": "Mustermann",
-    "email": "max@example.com",
-    "telefon": "0123456789",
-    "personen_im_haushalt": 2,
-    "einzug": "2026-07-01",
-    "auszug": null,
-    "aktiv": true
   }
 ]

@@ -12,19 +12,5 @@
     "gesamtflaeche_m2": 240,
     "heizungsart": "oel",
     "created_at": "2024-01-15T10:00:00Z"
-  },
-  {
-    "id": "prop-002",
-    "name": "Teststraße 123",
-    "adresse": {
-      "strasse": "Teststraße",
-      "hausnummer": "123",
-      "plz": "12345",
-      "ort": "Teststadt"
-    },
-    "baujahr": 2000,
-    "gesamtflaeche_m2": 300,
-    "heizungsart": "gas",
-    "created_at": "2026-06-17T07:38:13.546898Z"
   }
 ]
